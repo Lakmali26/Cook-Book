@@ -36,15 +36,17 @@ function App() {
     fetchRecipes();
   }, []);
 
-  // Ingredients users can select
-  const availableIngredients = [
-    "Eggs",
-    "Tomato",
-    "Onion",
-    "Potato",
-    "Cheese",
-    "Chicken"
-  ];
+// Ingredients users can select
+const availableIngredients = [
+  "Eggs",
+  "Tomato",
+  "Onion",
+  "Potato",
+  "Cheese",
+  "Chicken",
+  "Pasta",
+  "Lettuce"
+];
 
   // Select or unselect an ingredient
   function selectIngredient(ingredient) {
