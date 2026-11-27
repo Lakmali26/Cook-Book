@@ -13,28 +13,37 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Get recipes from the backend API
-  useEffect(() => {
-    async function fetchRecipes() {
-      try {
-        const response = await fetch("http://localhost:5000/api/recipes");
 
-        if (!response.ok) {
-          throw new Error("Failed to fetch recipes.");
-        }
+// Get recipes from the backend API
+useEffect(() => {
+  async function fetchRecipes() {
+    try {
+      setLoading(true);
+      setError("");
 
-        const data = await response.json();
-        setRecipes(data);
-      } catch (error) {
-        setError("Could not load recipes. Please check the backend server.");
-        console.error("Error fetching recipes:", error);
-      } finally {
-        setLoading(false);
+      const response = await fetch("http://localhost:5000/api/recipes");
+
+      if (!response.ok) {
+        throw new Error("Unable to retrieve recipes from the server.");
       }
-    }
 
-    fetchRecipes();
-  }, []);
+      const data = await response.json();
+      setRecipes(data);
+
+    } catch (error) {
+      setError(
+        "Unable to load recipes. Please check your internet connection or try again later."
+      );
+      console.error("Error fetching recipes:", error);
+
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchRecipes();
+}, []);
+
 
 // Ingredients users can select
 const availableIngredients = [
@@ -45,7 +54,8 @@ const availableIngredients = [
   "Cheese",
   "Chicken",
   "Pasta",
-  "Lettuce"
+  "Lettuce",
+  "Bread"
 ];
 
   // Select or unselect an ingredient
@@ -61,42 +71,48 @@ const availableIngredients = [
     setHasSearched(false);
   }
 
-  // Find recipes using the backend matching API
-  async function findRecipes() {
-    if (ingredients.length === 0) {
-      alert("Please select at least one ingredient.");
-      return;
-    }
-
-    try {
-      const response = await fetch(
-        "http://localhost:5000/api/recipes/match",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            ingredients,
-            maxCookingTime
-          })
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to find matching recipes.");
-      }
-
-      const results = await response.json();
-
-      setMatchingRecipes(results);
-      setHasSearched(true);
-
-    } catch (error) {
-      console.error("Error finding recipes:", error);
-      alert("Could not find recipes. Please check the backend server.");
-    }
+  
+// Find recipes using the backend matching API
+async function findRecipes() {
+  if (ingredients.length === 0) {
+    alert("Please select at least one ingredient.");
+    return;
   }
+
+  try {
+    setError("");
+
+    const response = await fetch(
+      "http://localhost:5000/api/recipes/match",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          ingredients,
+          maxCookingTime
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to find matching recipes.");
+    }
+
+    const results = await response.json();
+
+    setMatchingRecipes(results);
+    setHasSearched(true);
+
+  } catch (error) {
+    console.error("Error finding recipes:", error);
+
+    setError("Could not find recipes. Please check the backend server.");
+    setHasSearched(false);
+  }
+}
+
 
 
   // Add missing ingredients to shopping list
@@ -208,7 +224,7 @@ const availableIngredients = [
         {/* Find recipes button */}
         <button
           onClick={findRecipes}
-          disabled={loading || !!error}
+          disabled={loading}
           className="mt-6 w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition disabled:bg-gray-400"
         >
           Find Recipes
@@ -270,6 +286,24 @@ const availableIngredients = [
                     <p className="text-gray-600 mb-4">
                       Cooking time: {recipe.cookingTime} minutes
                     </p>
+                    {/* Cooking instructions */}
+{recipe.instructions && recipe.instructions.length > 0 && (
+  <div className="bg-green-50 p-4 rounded-lg mb-5">
+
+    <p className="font-semibold text-green-800 mb-2">
+      Cooking Instructions
+    </p>
+
+    <ol className="list-decimal list-inside space-y-2 text-gray-700">
+      {recipe.instructions.map((instruction, index) => (
+        <li key={index}>
+          {instruction}
+        </li>
+      ))}
+    </ol>
+
+  </div>
+)}
 
                     {/* Match percentage bar */}
                     <div className="w-full bg-gray-200 rounded-full h-3 mb-5">

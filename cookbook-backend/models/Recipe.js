@@ -15,9 +15,15 @@ const recipeSchema = new mongoose.Schema({
     cookingTime: {
         type: Number,
         required: true
+    },
+
+    instructions: {
+        type: [String],
+        required: true
     }
 });
 
 const Recipe = mongoose.model("Recipe", recipeSchema);
 
 export default Recipe;
+
